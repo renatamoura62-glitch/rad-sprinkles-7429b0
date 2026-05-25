@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimo & Co — Cestas de Presente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#FAF7F2;--warm:#F0E8DC;--blush:#E8C9B8;--rose:#C17B65;--deep:#3D2B26;--text:#4A3830;--muted:#9A8078;--green:#5C7A5A;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;}
+
+  /* HEADER */
+  header{background:var(--deep);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;color:var(--cream);letter-spacing:.08em;white-space:nowrap;}
+  .logo span{color:var(--blush);font-style:italic;}
+  .header-right{display:flex;gap:8px;align-items:center;}
+  .cart-btn{background:none;border:1px solid rgba(255,255,255,.3);color:var(--cream);padding:7px 14px;border-radius:40px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;display:flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap;}
+  .cart-btn:hover{background:rgba(255,255,255,.1);}
+  .cart-count{background:var(--rose);color:white;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:500;}
+  .nav-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.75);padding:7px 14px;border-radius:40px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;display:flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap;}
+  .nav-pill:hover{background:rgba(255,255,255,.15);color:white;}
+
+  /* HERO */
+  .hero{background:var(--deep);padding:64px 24px 80px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(193,123,101,.25) 0%,transparent 70%);}
+  .hero-tag{display:inline-block;background:rgba(232,201,184,.15);border:1px solid rgba(232,201,184,.3);color:var(--blush);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;padding:5px 16px;border-radius:40px;margin-bottom:20px;}
+  .hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,6vw,5rem);font-weight:300;color:var(--cream);line-height:1.1;position:relative;z-index:1;}
+  .hero h1 em{font-style:italic;color:var(--blush);}
+  .hero p{margin-top:14px;color:var(--muted);font-size:.95rem;position:relative;z-index:1;}
+
+  /* CATALOG */
+  .catalog{max-width:1200px;margin:0 auto;padding:60px 24px;}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;margin-bottom:6px;}
+  .section-sub{color:var(--muted);font-size:.88rem;margin-bottom:40px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;}
+  .card{background:white;border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s;box-shadow:0 2px 20px rgba(61,43,38,.06);}
+  .card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(61,43,38,.12);}
+  .card-img{width:100%;height:220px;object-fit:cover;display:block;}
+  .card-body{padding:20px;}
+  .card-tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.15em;color:var(--rose);font-weight:500;margin-bottom:6px;}
+  .card-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;margin-bottom:6px;color:var(--deep);}
+  .card-desc{font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;}
+  .price{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--deep);}
+  .add-btn{background:var(--deep);color:var(--cream);border:none;padding:9px 18px;border-radius:40px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;transition:background .2s;}
+  .add-btn:hover{background:var(--rose);}
+  .add-btn.added{background:var(--green);}
+
+  footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:.78rem;border-top:1px solid var(--warm);}
+  footer strong{color:var(--rose);font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:400;}
+
+  /* OVERLAY */
+  .overlay{position:fixed;inset:0;background:rgba(30,18,15,.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+  .overlay.open{display:flex;}
+  .cart-panel{background:var(--cream);width:100%;max-width:520px;max-height:92vh;border-radius:24px 24px 0 0;overflow-y:auto;padding:28px 24px;animation:slideUp .35s cubic-bezier(.16,1,.3,1);}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+  .panel-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;}
+  .close-btn{background:var(--warm);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+  .cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--warm);align-items:center;}
+  .cart-item img{width:60px;height:60px;border-radius:10px;object-fit:cover;}
+  .cart-item-info{flex:1;}
+  .cart-item-name{font-weight:500;font-size:.9rem;margin-bottom:3px;}
+  .cart-item-price{color:var(--rose);font-family:'Cormorant Garamond',serif;font-size:1rem;}
+  .remove-item{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:4px;}
+  .cart-empty{text-align:center;padding:40px;color:var(--muted);}
+  .cart-empty .empty-icon{font-size:2.2rem;margin-bottom:10px;}
+  .cart-total{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-family:'Cormorant Garamond',serif;font-size:1.2rem;}
+  .checkout-btn{width:100%;background:var(--deep);color:var(--cream);border:none;padding:15px;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;cursor:pointer;transition:background .2s;margin-top:6px;}
+  .checkout-btn:hover{background:var(--rose);}
+  .form-section{display:none;}
+  .form-section.active{display:block;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:5px;}
+  .form-group input,.form-group textarea{width:100%;background:white;border:1px solid var(--warm);border-radius:10px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);outline:none;transition:border-color .2s;}
+  .form-group input:focus,.form-group textarea:focus{border-color:var(--rose);}
+  .form-group textarea{resize:vertical;min-height:72px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;display:flex;align-items:center;gap:5px;margin-bottom:18px;font-family:'DM Sans',sans-serif;}
+  .steps{display:flex;align-items:center;gap:6px;margin-bottom:24px;}
+  .step-dot{width:7px;height:7px;border-radius:50%;background:var(--warm);transition:all .3s;}
+  .step-dot.active{background:var(--rose);width:22px;border-radius:4px;}
+  .step-dot.done{background:var(--green);}
+
+  /* PIX */
+  .pix-box{background:white;border-radius:16px;padding:24px;text-align:center;border:1px solid var(--warm);}
+  .pix-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:4px;}
+  .pix-sub{color:var(--muted);font-size:.82rem;margin-bottom:16px;}
+  .amount-display{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--deep);margin-bottom:14px;font-weight:600;}
+  .pix-key-box{background:var(--warm);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;text-align:left;}
+  .pix-key-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:3px;}
+  .pix-key{font-size:.92rem;font-weight:500;color:var(--deep);}
+  .copy-btn{background:var(--deep);color:white;border:none;padding:8px 13px;border-radius:8px;cursor:pointer;font-size:.78rem;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:background .2s;flex-shrink:0;}
+  .copy-btn:hover{background:var(--rose);}
+  .pix-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:.78rem;}
+  .pix-divider::before,.pix-divider::after{content:'';flex:1;height:1px;background:var(--warm);}
+
+  /* UPLOAD MELHORADO */
+  .upload-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .upload-opt{border:2px dashed var(--blush);border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;transition:all .2s;background:var(--cream);position:relative;}
+  .upload-opt:hover{border-color:var(--rose);background:rgba(193,123,101,.04);}
+  .upload-opt input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .upload-opt-icon{font-size:1.6rem;margin-bottom:6px;}
+  .upload-opt-label{font-size:.78rem;color:var(--muted);line-height:1.4;}
+  .upload-opt-label strong{color:var(--rose);display:block;margin-bottom:2px;}
+  .upload-opt.has-file{border-color:var(--green);background:rgba(92,122,90,.05);border-style:solid;}
+  .upload-preview-box{background:var(--warm);border-radius:12px;padding:12px;display:none;align-items:center;gap:12px;margin-bottom:12px;}
+  .upload-preview-box.show{display:flex;}
+  .upload-preview-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;}
+  .upload-preview-info{flex:1;min-width:0;}
+  .upload-preview-name{font-size:.82rem;font-weight:500;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .upload-preview-size{font-size:.72rem;color:var(--muted);}
+  .upload-remove{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;flex-shrink:0;}
+
+  .pix-info{background:rgba(92,122,90,.08);border:1px solid rgba(92,122,90,.2);border-radius:10px;padding:12px;text-align:left;font-size:.78rem;color:var(--green);line-height:1.7;}
+  .confirm-btn{width:100%;background:var(--green);color:white;border:none;padding:15px;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;cursor:pointer;margin-top:14px;transition:opacity .2s;}
+  .confirm-btn:hover{opacity:.88;}
+  .confirm-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* SUCCESS */
+  .success-box{text-align:center;padding:32px 16px;}
+  .success-icon{width:64px;height:64px;background:rgba(92,122,90,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.8rem;}
+  .success-title{font-family:'Cormorant Garamond',serif;font-size:1.7rem;margin-bottom:6px;color:var(--deep);}
+  .success-sub{color:var(--muted);font-size:.88rem;line-height:1.6;}
+  .order-num-label{font-size:.75rem;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.1em;}
+  .order-number{display:inline-block;background:var(--deep);color:var(--cream);padding:10px 28px;border-radius:40px;font-size:1.4rem;font-weight:500;font-family:'Cormorant Garamond',serif;letter-spacing:.05em;}
+  .order-warning{font-size:.75rem;color:var(--rose);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px;}
+  .order-detail{background:white;border-radius:12px;padding:14px;margin-top:16px;text-align:left;font-size:.82rem;}
+  .order-detail-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--warm);color:var(--muted);}
+  .order-detail-row:last-child{border-bottom:none;}
+  .order-detail-row span:last-child{color:var(--text);font-weight:500;}
+
+  /* ===== PÁGINAS ===== */
+  .page{display:none;min-height:100vh;}
+  .page.active{display:block;}
+
+  /* ===== CLIENTE ===== */
+  .client-hero{background:var(--deep);padding:48px 24px 56px;text-align:center;position:relative;overflow:hidden;}
+  .client-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(193,123,101,.2) 0%,transparent 70%);}
+  .client-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:300;color:var(--cream);position:relative;z-index:1;}
+  .client-hero p{color:var(--muted);margin-top:8px;position:relative;z-index:1;font-size:.88rem;}
+  .client-body{max-width:520px;margin:0 auto;padding:40px 20px;}
+  .search-card{background:white;border-radius:20px;padding:28px;box-shadow:0 4px 24px rgba(61,43,38,.08);}
+  .search-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:4px;color:var(--deep);}
+  .search-sub{color:var(--muted);font-size:.82rem;margin-bottom:20px;}
+  .search-input{width:100%;padding:13px 16px;border:1px solid var(--warm);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;color:var(--text);margin-bottom:10px;}
+  .search-input:focus{border-color:var(--rose);}
+  .search-btn{width:100%;background:var(--deep);color:var(--cream);border:none;padding:13px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.92rem;cursor:pointer;transition:background .2s;}
+  .search-btn:hover{background:var(--rose);}
+  .result-card{background:white;border-radius:20px;padding:24px;margin-top:20px;box-shadow:0 4px 24px rgba(61,43,38,.08);display:none;}
+  .result-order-id{font-size:.72rem;color:var(--muted);letter-spacing:.08em;margin-bottom:6px;}
+  .result-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep);margin-bottom:20px;}
+  .status-timeline{display:flex;flex-direction:column;}
+  .timeline-step{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;position:relative;}
+  .timeline-step:last-child{padding-bottom:0;}
+  .timeline-step:not(:last-child)::after{content:'';position:absolute;left:14px;top:30px;width:2px;bottom:0;background:var(--warm);}
+  .timeline-step.done::after{background:var(--green);}
+  .timeline-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--warm);background:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;z-index:1;}
+  .timeline-step.done .timeline-dot{border-color:var(--green);background:rgba(92,122,90,.1);}
+  .timeline-step.current .timeline-dot{border-color:var(--rose);background:rgba(193,123,101,.1);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(193,123,101,.3)}50%{box-shadow:0 0 0 6px rgba(193,123,101,0)}}
+  .timeline-label{font-weight:500;font-size:.88rem;color:var(--deep);margin-top:4px;}
+  .timeline-sub{font-size:.76rem;color:var(--muted);margin-top:2px;}
+  .result-detail{margin-top:18px;padding-top:18px;border-top:1px solid var(--warm);}
+  .result-detail-row{display:flex;justify-content:space-between;font-size:.8rem;padding:4px 0;color:var(--muted);}
+  .result-detail-row span:last-child{color:var(--text);font-weight:500;}
+  .error-card{background:white;border-radius:20px;padding:24px;margin-top:20px;text-align:center;color:var(--muted);display:none;}
+  .loading-card{background:white;border-radius:20px;padding:24px;margin-top:20px;text-align:center;color:var(--muted);display:none;}
+  .spinner{width:28px;height:28px;border:3px solid var(--warm);border-top-color:var(--rose);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ===== ADMIN ===== */
+  .admin-header{background:var(--deep);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+  .admin-header-right{display:flex;align-items:center;gap:10px;}
+  .admin-user{color:rgba(255,255,255,.45);font-size:.75rem;display:none;}
+  @media(min-width:600px){.admin-user{display:block;}}
+  .logout-btn{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.65);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif;}
+  .admin-body{max-width:1100px;margin:0 auto;padding:36px 20px;}
+  .admin-greeting h1{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--deep);margin-bottom:3px;}
+  .admin-greeting p{color:var(--muted);font-size:.85rem;margin-bottom:32px;}
+  .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px;}
+  @media(min-width:700px){.stats-row{grid-template-columns:repeat(4,1fr);}}
+  .stat-card{background:white;border-radius:14px;padding:16px 20px;box-shadow:0 2px 12px rgba(61,43,38,.05);}
+  .stat-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px;}
+  .stat-value{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--deep);}
+  .orders-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .orders-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;}
+  .filter-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .filter-tab{background:none;border:1px solid var(--warm);border-radius:20px;padding:5px 12px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all .2s;}
+  .filter-tab.active{background:var(--deep);border-color:var(--deep);color:white;}
+  .refresh-btn{background:none;border:1px solid var(--warm);border-radius:20px;padding:5px 12px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted);display:flex;align-items:center;gap:5px;}
+  .refresh-btn:hover{border-color:var(--rose);color:var(--rose);}
+  .orders-list{display:flex;flex-direction:column;gap:14px;}
+  .order-card{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(61,43,38,.05);}
+  .order-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .order-id{font-size:.72rem;color:var(--muted);margin-bottom:4px;font-weight:500;}
+  .order-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--deep);margin-bottom:4px;}
+  .order-meta{font-size:.78rem;color:var(--muted);line-height:1.8;}
+  .order-meta strong{color:var(--text);}
+  .order-items-list{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;}
+  .order-item-tag{background:var(--warm);padding:3px 10px;border-radius:20px;font-size:.72rem;color:var(--text);}
+  .order-card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--warm);flex-wrap:wrap;gap:10px;}
+  .order-total{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:var(--deep);}
+  .order-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .status-badge{padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:500;white-space:nowrap;}
+  .status-badge.aguardando{background:#FEF3C7;color:#92400E;}
+  .status-badge.confirmado{background:#D1FAE5;color:#065F46;}
+  .status-badge.preparo{background:#DBEAFE;color:#1E40AF;}
+  .status-badge.entrega{background:#EDE9FE;color:#5B21B6;}
+  .status-badge.entregue{background:#F0FDF4;color:var(--green);}
+  .status-select{border:1px solid var(--warm);border-radius:8px;padding:5px 8px;font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--text);background:white;cursor:pointer;outline:none;max-width:160px;}
+  .proof-link-btn{background:none;border:1px solid var(--blush);color:var(--rose);padding:5px 10px;border-radius:8px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+  .proof-link-btn:hover{background:var(--rose);color:white;}
+  .empty-orders{text-align:center;padding:48px;color:var(--muted);}
+  .admin-loading{text-align:center;padding:48px;color:var(--muted);}
+
+  /* GOOGLE LOGIN */
+  .google-login-screen{display:none;position:fixed;inset:0;background:var(--deep);z-index:500;align-items:center;justify-content:center;}
+  .google-login-screen.open{display:flex;}
+  .google-login-box{background:white;border-radius:20px;padding:40px 32px;text-align:center;max-width:360px;width:90%;}
+  .google-login-logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--deep);margin-bottom:4px;}
+  .google-login-logo span{font-style:italic;color:var(--rose);}
+  .google-login-sub{color:var(--muted);font-size:.82rem;margin-bottom:28px;}
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border:1px solid #E5E7EB;border-radius:12px;background:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.92rem;color:#3C4043;transition:box-shadow .2s;}
+  .google-btn:hover{box-shadow:0 2px 12px rgba(0,0,0,.15);}
+  .admin-list-note{font-size:.72rem;color:var(--muted);margin-top:16px;padding:10px;background:var(--warm);border-radius:8px;text-align:left;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<!-- ========== LOJA ========== -->
+<div id="storePage" class="page active">
+  <header>
+    <div class="logo">Mimo <span>&</span> Co</div>
+    <div class="header-right">
+      <button class="nav-pill" onclick="showPage('clientPage')">📦 Meu pedido</button>
+      <button class="nav-pill" onclick="openAdminLogin()" style="display:none" id="adminNavBtn">⚙️ Admin</button>
+      <button class="cart-btn" onclick="openCart()">🧺 <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-tag">✦ Entrega em São Paulo e região</div>
+    <h1>Presentes que<br><em>dizem tudo</em></h1>
+    <p>Cestas artesanais para as pessoas mais especiais da sua vida</p>
+  </div>
+
+  <div class="catalog">
+    <div class="section-title">Nossas Cestas</div>
+    <div class="section-sub">Cada uma montada com carinho e atenção aos detalhes</div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <footer>
+    <strong>Mimo & Co</strong><br>Cestas artesanais · Osasco e região · @mimoecooficial<br><br>
+    <span style="cursor:pointer;opacity:.5;font-size:.72rem;" onclick="openAdminLogin()">Admin</span>
+  </footer>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="cart-panel">
+
+    <!-- STEP 1 -->
+    <div class="form-section active" id="stepCart">
+      <div class="panel-header">
+        <div class="panel-title">Seu carrinho</div>
+        <button class="close-btn" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div id="cartFooter" style="display:none">
+        <div class="cart-total"><span>Total</span><span id="totalDisplay">R$ 0,00</span></div>
+        <button class="checkout-btn" onclick="goToCheckout()">Continuar para entrega →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="form-section" id="stepForm">
+      <div class="steps"><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+      <button class="back-btn" onclick="goBack('stepCart')">← Voltar</button>
+      <div class="panel-title" style="margin-bottom:20px;font-family:'Cormorant Garamond',serif;font-size:1.4rem">Dados de entrega</div>
+      <div class="form-group"><label>Nome completo</label><input type="text" id="fNome" placeholder="Seu nome completo"></div>
+      <div class="form-row">
+        <div class="form-group"><label>CPF</label><input type="text" id="fCpf" placeholder="000.000.000-00"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="fEmail" placeholder="seu@email.com"></div>
+      </div>
+      <div class="form-group"><label>WhatsApp</label><input type="tel" id="fWhats" placeholder="(11) 99999-9999"></div>
+      <div class="form-group"><label>Endereço</label><input type="text" id="fEnd" placeholder="Rua, número, bairro"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Cidade</label><input type="text" id="fCidade" placeholder="Osasco"></div>
+        <div class="form-group"><label>CEP</label><input type="text" id="fCep" placeholder="00000-000"></div>
+      </div>
+      <div class="form-group"><label>Mensagem para o cartão (opcional)</label><textarea id="fMsg" placeholder="Ex: Feliz aniversário, meu amor ❤️"></textarea></div>
+      <button class="checkout-btn" onclick="goToPix()">Ir para pagamento →</button>
+    </div>
+
+    <!-- STEP 3: PIX -->
+    <div class="form-section" id="stepPix">
+      <div class="steps"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+      <button class="back-btn" onclick="goBack('stepForm')">← Voltar</button>
+      <div class="pix-box">
+        <div class="pix-title">Pague via Pix</div>
+        <div class="pix-sub">Faça a transferência e depois anexe o comprovante</div>
+        <div class="amount-display" id="pixAmount">R$ 1,00</div>
+        <div class="pix-key-box">
+          <div><div class="pix-key-label">Chave Pix (CPF)</div><div class="pix-key">502.435.688-86</div></div>
+          <button class="copy-btn" onclick="copyPix()">Copiar</button>
+        </div>
+        <div class="pix-divider">comprovante do pagamento</div>
+
+        <!-- UPLOAD MELHORADO -->
+        <div class="upload-preview-box" id="uploadPreviewBox">
+          <img class="upload-preview-thumb" id="previewThumb" src="" alt="">
+          <div class="upload-preview-info">
+            <div class="upload-preview-name" id="previewName"></div>
+            <div class="upload-preview-size" id="previewSize"></div>
+          </div>
+          <button class="upload-remove" onclick="removeFile()">✕</button>
+        </div>
+
+        <div class="upload-options" id="uploadOptions">
+          <div class="upload-opt" id="uploadOptCamera">
+            <input type="file" accept="image/*" capture="environment" onchange="handleFileSelect(event)">
+            <div class="upload-opt-icon">📷</div>
+            <div class="upload-opt-label"><strong>Câmera</strong>Tirar foto agora</div>
+          </div>
+          <div class="upload-opt" id="uploadOptGallery">
+            <input type="file" accept="image/*,.pdf" onchange="handleFileSelect(event)">
+            <div class="upload-opt-icon">🖼️</div>
+            <div class="upload-opt-label"><strong>Galeria / Arquivo</strong>Escolher do celular</div>
+          </div>
+        </div>
+
+        <div class="pix-info">✓ Tire uma foto da tela após o pagamento ou escolha o print da galeria<br>✓ Validamos em até 30 min em horário comercial<br>✓ Entrega em até 24h após confirmação</div>
+        <button class="confirm-btn" id="confirmBtn" onclick="confirmPayment()" disabled>Confirmar pedido ✓</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: SUCESSO -->
+    <div class="form-section" id="stepSuccess">
+      <div class="steps"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div></div>
+      <div class="success-box">
+        <div class="success-icon">🎁</div>
+        <div class="success-title">Pedido enviado!</div>
+        <div class="success-sub">Comprovante recebido! Validaremos em breve.</div>
+        <div class="order-num-label">Número do seu pedido</div>
+        <div class="order-number" id="orderNumber">#000000</div>
+        <div class="order-warning">⚠️ Guarde este número para acompanhar sua entrega</div>
+        <div class="order-detail" id="orderDetail"></div>
+        <div class="success-sub" style="font-size:.78rem;margin-top:16px">
+          Acompanhe em <strong style="color:var(--rose);cursor:pointer" onclick="goToClientPage()">Meu Pedido</strong> com o número acima 📦
+        </div>
+        <button class="checkout-btn" style="margin-top:20px" onclick="resetAll()">Fazer outro pedido</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== CLIENTE ========== -->
+<div id="clientPage" class="page">
+  <header>
+    <div class="logo">Mimo <span>&</span> Co</div>
+    <div class="header-right">
+      <button class="nav-pill" onclick="showPage('storePage')">← Loja</button>
+    </div>
+  </header>
+  <div class="client-hero">
+    <h1>Meu Pedido</h1>
+    <p>Acompanhe o status da sua entrega</p>
+  </div>
+  <div class="client-body">
+    <div class="search-card">
+      <div class="search-title">Buscar pedido</div>
+      <div class="search-sub">Digite o número do pedido recebido na confirmação</div>
+      <input class="search-input" id="clientSearch" placeholder="Ex: #482910" onkeydown="if(event.key==='Enter')searchOrder()">
+      <button class="search-btn" onclick="searchOrder()">Buscar meu pedido →</button>
+    </div>
+    <div class="loading-card" id="clientLoading"><div class="spinner"></div>Buscando seu pedido...</div>
+    <div class="error-card" id="clientError"><div style="font-size:2rem;margin-bottom:10px">🔍</div><div id="clientErrorMsg">Pedido não encontrado.</div></div>
+    <div class="result-card" id="clientResult"></div>
+  </div>
+</div>
+
+<!-- ========== GOOGLE LOGIN ========== -->
+<div class="google-login-screen" id="googleLoginScreen">
+  <div class="google-login-box">
+    <div class="google-login-logo">Mimo <span>&</span> Co</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:20px">Painel Administrativo</div>
+    <div class="google-login-sub">Entre com sua conta Google autorizada</div>
+    <button class="google-btn" onclick="signInWithGoogle()">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Entrar com Google
+    </button>
+    <div class="admin-list-note" id="adminListNote"></div>
+    <button style="margin-top:14px;background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="closeAdminLogin()">← Voltar para a loja</button>
+  </div>
+</div>
+
+<!-- ========== ADMIN ========== -->
+<div id="adminPage" class="page">
+  <div class="admin-header">
+    <div class="logo" style="font-size:1.2rem">Mimo <span>&</span> Co — <span style="opacity:.5;font-size:.85rem">Admin</span></div>
+    <div class="admin-header-right">
+      <span class="admin-user" id="adminUserName"></span>
+      <button class="nav-pill" style="font-size:.75rem;padding:5px 12px;" onclick="showPage('storePage')">← Loja</button>
+      <button class="logout-btn" onclick="signOut()">Sair</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <div class="admin-greeting">
+      <h1 id="adminGreeting">Olá! 👋</h1>
+      <p id="adminDate"></p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="statTotal">—</div></div>
+      <div class="stat-card"><div class="stat-label">Aguardando</div><div class="stat-value" style="color:#92400E" id="statAguardando">—</div></div>
+      <div class="stat-card"><div class="stat-label">Em preparo</div><div class="stat-value" style="color:#1E40AF" id="statPreparo">—</div></div>
+      <div class="stat-card"><div class="stat-label">Faturamento</div><div class="stat-value" style="color:var(--green)" id="statFat">—</div></div>
+    </div>
+    <div class="orders-header">
+      <div class="orders-title">Pedidos</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="refresh-btn" onclick="loadAdminOrders()">↻ Atualizar</button>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterOrders('todos',this)">Todos</button>
+          <button class="filter-tab" onclick="filterOrders('Aguardando confirmação',this)">Aguardando</button>
+          <button class="filter-tab" onclick="filterOrders('Em preparo',this)">Preparo</button>
+          <button class="filter-tab" onclick="filterOrders('Saiu para entrega',this)">Entrega</button>
+        </div>
+      </div>
+    </div>
+    <div class="orders-list" id="ordersList">
+      <div class="admin-loading"><div class="spinner" style="margin:0 auto 10px"></div>Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+// ============ CONFIG ============
+const PIX_KEY      = '502.435.688-86';
+const GOOGLE_CLIENT_ID = '859941755620-mtqblts4v4jhi1pmc4lsovmscv7cv68c.apps.googleusercontent.com';
+const ADMIN_EMAILS = ['renatamoura62@gmail.com','manfredigabriel23@gmail.com','renatakanashiro@gmail.com'];
+const SHEETS_URL   = 'https://script.google.com/macros/s/AKfycbxB7ZSEYc7OjhkSd8GdcukdyCw0TnJhkNbxLpGSZy5bRyel9qr9S_mSawO-alB92nG4PA/exec';
+const ADMIN_TOKEN  = 'ADMIN_MIMO_2026';
+
+const STATUS_OPTIONS = ['Aguardando confirmação','Pagamento confirmado','Em preparo','Saiu para entrega','Entregue'];
+const STATUS_CLASS   = {'Aguardando confirmação':'aguardando','Pagamento confirmado':'confirmado','Em preparo':'preparo','Saiu para entrega':'entrega','Entregue':'entregue'};
+const TIMELINE_STEPS = [
+  {key:'Aguardando confirmação',icon:'⏳',label:'Aguardando confirmação',sub:'Comprovante recebido, validando pagamento'},
+  {key:'Pagamento confirmado',  icon:'✅',label:'Pagamento confirmado',  sub:'Seu pagamento foi aprovado!'},
+  {key:'Em preparo',            icon:'🎁',label:'Em preparo',            sub:'Sua cesta está sendo montada com carinho'},
+  {key:'Saiu para entrega',     icon:'🚚',label:'Saiu para entrega',     sub:'A caminho do seu endereço'},
+  {key:'Entregue',              icon:'🌸',label:'Entregue',              sub:'Pedido concluído!'}
+];
+
+const products = [
+  {id:1,tag:'Dia das Mães', name:'Cesta Amor de Mãe',  desc:'Chocolate belga, cookies artesanais, chá de flores, vela aromática e cartão personalizado.',price:1.00,img:'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&q=80'},
+  {id:2,tag:'Romântica',    name:'Cesta Amor Perfeito', desc:'Vinho rosé, chocolates finos, morango ao leite, pétalas de rosa e cartão escrito à mão.',  price:1.00,img:'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&q=80'},
+  {id:3,tag:'Aniversário',  name:'Cesta Celebração',    desc:'Espumante, trufas artesanais, biscoitos amanteigados, balões e decoração especial.',         price:1.00,img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80'},
+  {id:4,tag:'Bem-estar',    name:'Cesta Autocuidado',   desc:'Blend de ervas, sal de banho, hidratante artesanal, vela e livro de meditação.',             price:1.00,img:'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80'},
+  {id:5,tag:'Café',         name:'Cesta Café da Manhã', desc:'Café especial, mel, geleias artesanais, pão de mel, granola e caneca exclusiva.',            price:1.00,img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&q=80'},
+  {id:6,tag:'Gourmet',      name:'Cesta Premium',       desc:'Queijos importados, frios selecionados, azeite extravirgem, azeitonas e crackers artesanais.',price:1.00,img:'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80'}
+];
+
+// ============ STATE ============
+let cart=[], customerData={}, uploadedFile=null, uploadedFileData=null;
+let currentUser=null, activeFilter='todos', allOrders=[];
+// Sessão persiste enquanto a aba estiver aberta
+let sessionUser = null;
+
+// ============ PÁGINAS ============
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  // se voltar pra loja e tiver sessão, mostra botão admin
+  if(id==='storePage' && sessionUser){
+    document.getElementById('adminNavBtn').style.display='flex';
+  }
+}
+
+// ============ PRODUTOS ============
+const grid=document.getElementById('productGrid');
+products.forEach(p=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`
+    <img class="card-img" src="${p.img}" alt="${p.name}" loading="lazy">
+    <div class="card-body">
+      <div class="card-tag">${p.tag}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-desc">${p.desc}</div>
+      <div class="card-footer">
+        <div class="price">R$ ${p.price.toFixed(2).replace('.',',')}</div>
+        <button class="add-btn" id="btn-${p.id}" onclick="addToCart(${p.id})">Adicionar</button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+});
+
+// ============ CART ============
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  cart.push({...p,uid:Date.now()+Math.random()});
+  updateCartCount();
+  const btn=document.getElementById(`btn-${id}`);
+  btn.textContent='✓ Adicionado'; btn.classList.add('added');
+  setTimeout(()=>{btn.textContent='Adicionar';btn.classList.remove('added');},1500);
+}
+function removeFromCart(uid){cart=cart.filter(x=>x.uid!==uid);renderCartItems();updateCartCount();}
+function updateCartCount(){document.getElementById('cartCount').textContent=cart.length;}
+function getTotal(){return cart.reduce((s,x)=>s+x.price,0);}
+
+function renderCartItems(){
+  const container=document.getElementById('cartItems');
+  const footer=document.getElementById('cartFooter');
+  if(!cart.length){
+    container.innerHTML=`<div class="cart-empty"><div class="empty-icon">🧺</div><div>Seu carrinho está vazio.</div></div>`;
+    footer.style.display='none'; return;
+  }
+  container.innerHTML=cart.map(item=>`
+    <div class="cart-item">
+      <img src="${item.img}" alt="${item.name}">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">R$ ${item.price.toFixed(2).replace('.',',')}</div>
+      </div>
+      <button class="remove-item" onclick="removeFromCart(${item.uid})">✕</button>
+    </div>`).join('');
+  document.getElementById('totalDisplay').textContent=`R$ ${getTotal().toFixed(2).replace('.',',')}`;
+  footer.style.display='block';
+}
+
+// ============ NAVEGAÇÃO ============
+function openCart(){renderCartItems();document.getElementById('overlay').classList.add('open');showStep('stepCart');}
+function closeCart(){document.getElementById('overlay').classList.remove('open');}
+function handleOverlayClick(e){if(e.target===document.getElementById('overlay'))closeCart();}
+function showStep(id){document.querySelectorAll('.form-section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goBack(step){showStep(step);}
+function goToCheckout(){if(!cart.length)return;showStep('stepForm');}
+
+function goToPix(){
+  const nome=document.getElementById('fNome').value.trim();
+  const whats=document.getElementById('fWhats').value.trim();
+  const end=document.getElementById('fEnd').value.trim();
+  if(!nome||!whats||!end){alert('Preencha nome, WhatsApp e endereço.');return;}
+  customerData={
+    nome,whats,end,
+    cpf:document.getElementById('fCpf').value,
+    email:document.getElementById('fEmail').value,
+    cidade:document.getElementById('fCidade').value,
+    cep:document.getElementById('fCep').value,
+    msg:document.getElementById('fMsg').value
+  };
+  document.getElementById('pixAmount').textContent=`R$ ${getTotal().toFixed(2).replace('.',',')}`;
+  showStep('stepPix');
+}
+
+function copyPix(){
+  navigator.clipboard.writeText(PIX_KEY).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.textContent='✓ Copiado!';btn.style.background='var(--green)';
+    setTimeout(()=>{btn.textContent='Copiar';btn.style.background='';},2000);
+  });
+}
+
+// ============ UPLOAD ============
+function handleFileSelect(event){
+  event.stopPropagation();
+  const file=event.target.files[0];
+  if(!file)return;
+  if(file.size>5*1024*1024){alert('Arquivo muito grande. Máximo 5MB.');return;}
+  uploadedFile=file;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    uploadedFileData=e.target.result;
+    // preview
+    document.getElementById('uploadOptions').style.opacity='0.5';
+    const box=document.getElementById('uploadPreviewBox');
+    box.classList.add('show');
+    document.getElementById('previewName').textContent=file.name;
+    document.getElementById('previewSize').textContent=(file.size/1024).toFixed(0)+' KB';
+    if(file.type.startsWith('image/')){
+      document.getElementById('previewThumb').src=uploadedFileData;
+      document.getElementById('previewThumb').style.display='block';
+    } else {
+      document.getElementById('previewThumb').style.display='none';
+    }
+    document.getElementById('confirmBtn').disabled=false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFile(){
+  uploadedFile=null; uploadedFileData=null;
+  document.getElementById('uploadOptions').style.opacity='1';
+  document.getElementById('uploadPreviewBox').classList.remove('show');
+  document.getElementById('confirmBtn').disabled=true;
+}
+
+// ============ CONFIRMAR → SHEETS ============
+async function confirmPayment(){
+  if(!uploadedFile){alert('Por favor, anexe o comprovante.');return;}
+  const btn=document.getElementById('confirmBtn');
+  btn.disabled=true;btn.textContent='Enviando...';
+
+  const orderNum='#'+Math.floor(100000+Math.random()*900000);
+
+  const payload={
+    id:orderNum,
+    data:new Date().toLocaleString('pt-BR'),
+    nome:customerData.nome,
+    cpf:customerData.cpf,
+    email:customerData.email,
+    whatsapp:customerData.whats,
+    endereco:customerData.end,
+    cidade:customerData.cidade,
+    cep:customerData.cep,
+    itens:cart.map(i=>i.name).join(', '),
+    total:`R$ ${getTotal().toFixed(2).replace('.',',')}`,
+    status:'Aguardando confirmação',
+    proofData:uploadedFileData,
+    proofName:uploadedFile.name,
+    proofMime:uploadedFile.type
+  };
+
+  try{
+    await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  }catch(e){console.warn(e);}
+
+  document.getElementById('orderNumber').textContent=orderNum;
+  document.getElementById('orderDetail').innerHTML=`
+    <div class="order-detail-row"><span>Cliente</span><span>${customerData.nome}</span></div>
+    <div class="order-detail-row"><span>WhatsApp</span><span>${customerData.whats}</span></div>
+    <div class="order-detail-row"><span>Endereço</span><span>${customerData.end}${customerData.cidade?', '+customerData.cidade:''}</span></div>
+    <div class="order-detail-row"><span>Total</span><span>R$ ${getTotal().toFixed(2).replace('.',',')}</span></div>
+    <div class="order-detail-row"><span>Comprovante</span><span style="color:var(--green)">✓ Enviado</span></div>`;
+  showStep('stepSuccess');
+}
+
+function goToClientPage(){closeCart();showPage('clientPage');}
+
+function resetAll(){
+  cart=[];uploadedFile=null;uploadedFileData=null;
+  updateCartCount();
+  ['fNome','fCpf','fEmail','fWhats','fEnd','fCidade','fCep','fMsg'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  removeFile();
+  document.getElementById('confirmBtn').textContent='Confirmar pedido ✓';
+  closeCart();
+}
+
+// ============ CLIENTE — busca por número ============
+function searchOrder(){
+  let query=document.getElementById('clientSearch').value.trim().toUpperCase();
+  if(!query){alert('Digite o número do pedido.');return;}
+  if(!query.startsWith('#'))query='#'+query;
+
+  document.getElementById('clientLoading').style.display='block';
+  document.getElementById('clientResult').style.display='none';
+  document.getElementById('clientError').style.display='none';
+
+  const cbName='cb_'+Date.now();
+  window[cbName]=function(data){
+    document.getElementById('clientLoading').style.display='none';
+    delete window[cbName];
+    const s=document.getElementById('jsonp_script');
+    if(s)s.remove();
+    if(!data.ok||!data.data){
+      document.getElementById('clientErrorMsg').textContent='Erro ao buscar. Tente novamente.';
+      document.getElementById('clientError').style.display='block';
+      return;
+    }
+    const order=data.data.find(o=>String(o['ID']).toUpperCase()===query);
+    if(!order){
+      document.getElementById('clientErrorMsg').textContent='Pedido não encontrado. Verifique o número.';
+      document.getElementById('clientError').style.display='block';
+      return;
+    }
+    renderClientResult(order);
+  };
+
+  const script=document.createElement('script');
+  script.id='jsonp_script';
+  script.src=`${SHEETS_URL}?token=${ADMIN_TOKEN}&callback=${cbName}`;
+  script.onerror=function(){
+    document.getElementById('clientLoading').style.display='none';
+    document.getElementById('clientErrorMsg').textContent='Erro ao buscar. Tente novamente.';
+    document.getElementById('clientError').style.display='block';
+  };
+  document.head.appendChild(script);
+}
+
+function renderClientResult(order){
+  const status=order['Status']||'Aguardando confirmação';
+  const currentIdx=TIMELINE_STEPS.findIndex(s=>s.key===status);
+  const timelineHTML=TIMELINE_STEPS.map((step,i)=>{
+    const done=i<currentIdx, current=i===currentIdx;
+    return `<div class="timeline-step ${done?'done':''} ${current?'current':''}">
+      <div class="timeline-dot">${step.icon}</div>
+      <div>
+        <div class="timeline-label" style="${current?'color:var(--rose)':done?'color:var(--green)':'color:var(--muted)'}">${step.label}</div>
+        ${current||done?`<div class="timeline-sub">${step.sub}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  const result=document.getElementById('clientResult');
+  result.innerHTML=`
+    <div class="result-order-id">PEDIDO ${order['ID']||'—'} · ${order['Data']||''}</div>
+    <div class="result-name">${order['Nome']||'—'}</div>
+    <div class="status-timeline">${timelineHTML}</div>
+    <div class="result-detail">
+      <div class="result-detail-row"><span>Itens</span><span>${order['Itens']||'—'}</span></div>
+      <div class="result-detail-row"><span>Total</span><span>${order['Total']||'—'}</span></div>
+      <div class="result-detail-row"><span>Endereço</span><span>${order['Endereço']||'—'}${order['Cidade']?', '+order['Cidade']:''}</span></div>
+    </div>`;
+  result.style.display='block';
+}
+
+// ============ GOOGLE AUTH ============
+function openAdminLogin(){
+  // Se já tem sessão ativa, vai direto pro admin
+  if(sessionUser){showAdmin();return;}
+  const note=document.getElementById('adminListNote');
+  note.textContent=`E-mails autorizados: ${ADMIN_EMAILS.join(', ')}`;
+  document.getElementById('googleLoginScreen').classList.add('open');
+}
+function closeAdminLogin(){document.getElementById('googleLoginScreen').classList.remove('open');}
+
+function signInWithGoogle(){
+  const client=google.accounts.oauth2.initTokenClient({
+    client_id:GOOGLE_CLIENT_ID,
+    scope:'email profile',
+    callback:async(response)=>{
+      if(response.error){alert('Erro ao fazer login.');return;}
+      const res=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:`Bearer ${response.access_token}`}});
+      const user=await res.json();
+      if(!ADMIN_EMAILS.includes(user.email)){
+        alert(`Acesso negado.\nE-mail ${user.email} não está autorizado.`);return;
+      }
+      sessionUser=user;
+      currentUser=user;
+      closeAdminLogin();
+      showAdmin();
+    }
+  });
+  client.requestAccessToken();
+}
+
+function signOut(){
+  sessionUser=null;currentUser=null;
+  document.getElementById('adminNavBtn').style.display='none';
+  showPage('storePage');
+}
+
+// ============ ADMIN ============
+function showAdmin(){
+  currentUser=sessionUser;
+  showPage('adminPage');
+  const firstName=currentUser?.given_name||'Admin';
+  document.getElementById('adminGreeting').textContent=`Olá, ${firstName}! 👋`;
+  document.getElementById('adminUserName').textContent=currentUser?.email||'';
+  document.getElementById('adminDate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('adminNavBtn').style.display='flex';
+  loadAdminOrders();
+}
+
+function loadAdminOrders(){
+  document.getElementById('ordersList').innerHTML=`<div class="admin-loading"><div class="spinner" style="margin:0 auto 10px"></div>Carregando...</div>`;
+  const cbName='adminCb_'+Date.now();
+  window[cbName]=function(data){
+    delete window[cbName];
+    const s=document.getElementById('admin_jsonp');
+    if(s)s.remove();
+    if(!data.ok){
+      document.getElementById('ordersList').innerHTML=`<div class="empty-orders"><div style="font-size:2rem">⚠️</div><div>Erro ao carregar. Tente atualizar.</div></div>`;
+      return;
+    }
+    allOrders=data.data.reverse();
+    renderAdminOrders();
+    updateStats();
+  };
+  const script=document.createElement('script');
+  script.id='admin_jsonp';
+  script.src=`${SHEETS_URL}?token=${ADMIN_TOKEN}&callback=${cbName}`;
+  script.onerror=function(){
+    document.getElementById('ordersList').innerHTML=`<div class="empty-orders"><div style="font-size:2rem">⚠️</div><div>Erro de conexão.</div></div>`;
+  };
+  document.head.appendChild(script);
+}
+
+function updateStats(){
+  document.getElementById('statTotal').textContent=allOrders.length;
+  document.getElementById('statAguardando').textContent=allOrders.filter(o=>o['Status']==='Aguardando confirmação').length;
+  document.getElementById('statPreparo').textContent=allOrders.filter(o=>o['Status']==='Em preparo').length;
+  const fat=allOrders.reduce((s,o)=>{
+    const v=parseFloat(String(o['Total']||'0').replace('R$','').replace(',','.').trim());
+    return s+(isNaN(v)?0:v);
+  },0);
+  document.getElementById('statFat').textContent=`R$ ${fat.toFixed(2).replace('.',',')}`;
+}
+
+function renderAdminOrders(){
+  const list=document.getElementById('ordersList');
+  const filtered=activeFilter==='todos'?allOrders:allOrders.filter(o=>o['Status']===activeFilter);
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty-orders"><div style="font-size:2.5rem">📭</div><div>Nenhum pedido${activeFilter!=='todos'?' com este status':''} ainda.</div></div>`;
+    return;
+  }
+  list.innerHTML=filtered.map((order)=>{
+    const status=order['Status']||'Aguardando confirmação';
+    const cls=STATUS_CLASS[status]||'aguardando';
+    const opts=STATUS_OPTIONS.map(s=>`<option value="${s}" ${status===s?'selected':''}>${s}</option>`).join('');
+    const proofUrl=order['Comprovante']||'';
+    const proofBtn=proofUrl&&proofUrl!=='Erro ao salvar'
+      ?`<a class="proof-link-btn" href="${proofUrl}" target="_blank">📎 Ver comprovante</a>`
+      :`<span style="font-size:.72rem;color:var(--muted)">Sem comprovante</span>`;
+    return `
+    <div class="order-card">
+      <div class="order-card-top">
+        <div>
+          <div class="order-id">${order['ID']||'—'} · ${order['Data']||''}</div>
+          <div class="order-name">${order['Nome']||'—'}</div>
+          <div class="order-meta">
+            <strong>WhatsApp:</strong> ${order['Whatsapp']||'—'}<br>
+            <strong>Endereço:</strong> ${order['Endereço']||'—'}${order['Cidade']?', '+order['Cidade']:''} ${order['CEP']?'· '+order['CEP']:''}<br>
+            ${order['E-mail']?`<strong>E-mail:</strong> ${order['E-mail']}<br>`:''}
+          </div>
+          <div class="order-items-list">
+            ${(order['Itens']||'').split(',').map(i=>`<span class="order-item-tag">${i.trim()}</span>`).join('')}
+          </div>
+        </div>
+        <div><span class="status-badge ${cls}">${status}</span></div>
+      </div>
+      <div class="order-card-bottom">
+        <div class="order-total">${order['Total']||'—'}</div>
+        <div class="order-actions">
+          ${proofBtn}
+          <select class="status-select" onchange="updateOrderStatus('${order['ID']}', this.value)">${opts}</select>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function updateOrderStatus(orderId, newStatus){
+  const order=allOrders.find(o=>o['ID']===orderId);
+  if(!order)return;
+  order['Status']=newStatus;
+  renderAdminOrders();
+  updateStats();
+  try{
+    await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'updateStatus',id:orderId,status:newStatus})});
+  }catch(e){console.warn(e);}
+}
+
+function filterOrders(filter,btn){
+  activeFilter=filter;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminOrders();
+}
+</script>
+</body>
+</html>
